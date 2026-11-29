@@ -57,6 +57,8 @@ h1,h2,h3,p{margin:0;text-wrap:balance}
 .nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--muted);font-weight:600;transition:background .15s,color .15s}
 .nav a:hover{background:var(--surface-2);color:var(--ink)}
 .nav a.on{background:var(--brand-soft);color:var(--brand-ink)}
+.ast{font-size:.8em;font-weight:700;color:var(--muted);margin-left:1px;vertical-align:super;line-height:0}
+.nav-leg{font-size:11.5px;color:var(--muted);padding:6px 12px 0}
 .badge{margin-left:auto;min-width:22px;padding:1px 7px;border-radius:99px;background:var(--bad-soft);color:var(--bad);font-size:12px;font-weight:700;text-align:center}
 .badge.warn{background:var(--warn-soft);color:var(--warn)}
 .badge.info{background:var(--info-soft);color:var(--info)}
@@ -2110,25 +2112,29 @@ function topHTML(key){
   var ola=(sessao==='familia'?'Portal da família':'Boa tarde, '+p.curto)+' · terça, 17 de novembro';
   return '<div class="top-l"><div class="mark"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg></div><div><div class="eyebrow">'+ola+'</div><h1>'+r.t+'</h1></div></div>'+ctrl;
 }
+/* módulos que não são prioridade na versão 1 do Thiago; o asterisco no menu só sinaliza, a tela continua navegável */
+var POS_V1={pais:1,recuperacao:1,parcerias:1};
+function ast(k){return POS_V1[k]?'<span class="ast" title="Não prioritário para a versão 1" aria-label="(não prioritário para a versão 1)">*</span>':''}
 function navHTML(key){
   var cur=parentDe(key);
-  return perfil().menu.map(function(k){
+  var m=perfil().menu;
+  return m.map(function(k){
     var r=ROUTES[k], on=k===cur, bd=sessao==='admin'||sessao==='gestor'?r.badge:null;
-    return '<a href="#'+k+'"'+(on?' class="on" aria-current="page"':'')+'>'+icon(r.ic)+'<span>'+r.t+'</span>'+(bd?'<span class="badge '+bd.c+'">'+bd.n+'</span>':'')+'</a>';
-  }).join('');
+    return '<a href="#'+k+'"'+(on?' class="on" aria-current="page"':'')+'>'+icon(r.ic)+'<span>'+r.t+ast(k)+'</span>'+(bd?'<span class="badge '+bd.c+'">'+bd.n+'</span>':'')+'</a>';
+  }).join('')+(m.some(function(k){return POS_V1[k]})?'<p class="nav-leg"><span class="ast">*</span> não prioritário para a versão 1</p>':'');
 }
 function tabHTML(key){
   var m=perfil().menu, cur=parentDe(key), main=m.length<=5?m:['dashboard','clientes','financeiro','pais'], more=m.filter(function(k){return main.indexOf(k)<0});
   document.getElementById('tabbar').style.gridTemplateColumns='repeat('+(main.length+(more.length?1:0))+',1fr)';
   return main.map(function(k){
     var r=ROUTES[k], bd=sessao==='admin'||sessao==='gestor'?r.badge:null;
-    return '<a href="#'+k+'"'+(k===cur?' class="on" aria-current="page"':'')+'>'+icon(r.ic)+'<span>'+SHORT[k]+'</span>'+(bd?'<span class="badge '+bd.c+'">'+bd.n+'</span>':'')+'</a>';
+    return '<a href="#'+k+'"'+(k===cur?' class="on" aria-current="page"':'')+'>'+icon(r.ic)+'<span>'+SHORT[k]+ast(k)+'</span>'+(bd?'<span class="badge '+bd.c+'">'+bd.n+'</span>':'')+'</a>';
   }).join('')+(more.length?'<button type="button" data-sheet'+(more.indexOf(cur)>-1?' class="on"':'')+'>'+icon('more')+'<span>Mais</span></button>':'');
 }
 function sheetHTML(){
   var m=perfil().menu, main=m.length<=5?m:['dashboard','clientes','financeiro','pais'], more=m.filter(function(k){return main.indexOf(k)<0}), theme=effectiveTheme();
   return '<div class="grip"></div>'+more.map(function(k){
-    var r=ROUTES[k]; return '<a href="#'+k+'">'+icon(r.ic)+r.t+(r.badge?'<span class="badge '+r.badge.c+'" style="margin-left:auto">'+r.badge.n+'</span>':'')+'</a>';
+    var r=ROUTES[k]; return '<a href="#'+k+'">'+icon(r.ic)+r.t+ast(k)+(r.badge?'<span class="badge '+r.badge.c+'" style="margin-left:auto">'+r.badge.n+'</span>':'')+'</a>';
   }).join('')+'<button type="button" data-theme-toggle>'+icon(theme==='dark'?'sun':'moon')+'Alternar tema</button><button type="button" data-act="sair">'+icon('logout')+'Sair</button>';
 }
 function render(){
