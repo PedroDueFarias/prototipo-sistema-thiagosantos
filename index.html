@@ -1561,10 +1561,12 @@ var MODS_FUT={pais:['Feedback dos pais','portal da família, liberação dos reg
 var MOD_DA_ROTA={pais:'pais',recuperacao:'recuperacao',parcerias:'parcerias','fam-inicio':'pais','fam-evolucao':'pais','fam-pagamentos':'pais'};
 var modsOn={}; try{modsOn=JSON.parse(localStorage.getItem('mods-on'))||{}}catch(e){modsOn={}}
 function modOn(k){return !k||!MODS_FUT[k]||!!modsOn[k]}
-/* vocabulário do negócio (HLD: ADR 0003). O padrão da BemTec é Cliente e Sessão; cada negócio escolhe os seus termos
-   na implantação. O texto das telas continua escrito com aluno/aula/cliente/sessão e é trocado na hora de mostrar. */
-var VOC_PRESETS={padrao:['Cliente','Clientes','Sessão','Sessões'],aluno:['Aluno','Alunos','Aula','Aulas'],paciente:['Paciente','Pacientes','Consulta','Consultas']};
-var vocKey='padrao'; try{vocKey=localStorage.getItem('vocab')||'padrao'}catch(e){} if(!VOC_PRESETS[vocKey]) vocKey='padrao';
+/* vocabulário do nicho (HLD: ADR 0003 e 0015). O nicho core é definido no contrato e traz os termos; sem nicho definido,
+   vale o padrão da BemTec (Cliente e Sessão). O texto das telas continua escrito com aluno/aula/cliente/sessão e é
+   trocado na hora de mostrar. O protótipo é o studio do Thiago, então abre no nicho Studio. */
+var VOC_PRESETS={studio:['Cliente','Clientes','Aula','Aulas'],corrida:['Aluno','Alunos','Aula','Aulas'],padrao:['Cliente','Clientes','Sessão','Sessões']};
+var VOC_NICHO={studio:'Studio e clínicas parceiras',corrida:'Consultoria de corrida',padrao:'Nicho ainda sem vocabulário (padrão BemTec)'};
+var vocKey='studio'; try{vocKey=localStorage.getItem('vocab')||'studio'}catch(e){} if(!VOC_PRESETS[vocKey]) vocKey='studio';
 var VOC_RE=/(^|[^\p{L}])(alunos?|aulas?|clientes?|sessão|sessões)(?=$|[^\p{L}])/giu;
 function vocTermo(w){var l=w.toLowerCase(),t=VOC_PRESETS[vocKey][(/^(aula|sess)/.test(l)?2:0)+(/s$/.test(l)?1:0)];
   return w.length>1&&w===w.toUpperCase()?t.toUpperCase():w.charAt(0)===w.charAt(0).toUpperCase()?t:t.toLowerCase()}
@@ -1765,9 +1767,9 @@ function modulosHTML(){
     '<div class="ct" style="margin-top:12px">Versão 1</div><div class="kvs">'+MODS_V1.map(function(m){return '<div class="kv"><span>'+m[0]+'</span><b class="tx">'+m[1]+'</b>'+chip('Incluído','good')+'</div>'}).join('')+'</div>'+
     '<div class="ct" style="margin-top:16px">Depois da versão 1</div><div class="kvs">'+Object.keys(MODS_FUT).map(function(k){var on=modOn(k);
       return '<div class="kv"><span>'+MODS_FUT[k][0]+'</span><b class="tx">'+MODS_FUT[k][1]+'</b><button type="button" class="sw" role="switch" aria-checked="'+on+'" aria-label="Ligar '+MODS_FUT[k][0]+' para demonstração" data-act="mod-on" data-id="'+k+'"></button></div>'}).join('')+'</div>'+
-    '<div class="ct" style="margin-top:16px">Vocabulário</div><p class="cs">Definido na implantação. O padrão da BemTec é Cliente e Sessão, e cada negócio pode usar os seus termos.</p>'+
+    '<div class="ct" style="margin-top:16px">Vocabulário do nicho</div><p class="cs">O nicho core é definido no contrato e traz os termos automaticamente. Os nichos ainda estão sendo definidos; sem nicho, vale o padrão Cliente e Sessão.</p>'+
     '<div class="filters" style="margin-top:8px" data-voc-fixo>'+Object.keys(VOC_PRESETS).map(function(k){var v=VOC_PRESETS[k],on=k===vocKey;
-      return '<button type="button" class="chip '+(on?'info on':'mute')+'" aria-pressed="'+on+'" data-act="vocab" data-id="'+k+'">'+v[0]+' e '+v[2]+(k==='padrao'?' (padrão)':'')+'</button>'}).join('')+'</div>'+
+      return '<button type="button" class="chip '+(on?'info on':'mute')+'" aria-pressed="'+on+'" data-act="vocab" data-id="'+k+'">'+VOC_NICHO[k]+': '+v[0]+' e '+v[2]+'</button>'}).join('')+'</div>'+
     '<div class="ct" style="margin-top:16px">Parâmetros do contrato</div><p class="cs">Cada negócio define estas regras no contrato com a DGTec. A DGTec configura na implantação, e os indicadores usam esses valores.</p><div class="kvs">'+
       PARAMS_CONTRATO.map(function(x){return '<div class="kv"><span>'+x[0]+'</span><b class="tx">'+x[1]+'</b>'+(x[2]?chip('Exemplo do piloto','info'):chip('A definir no contrato','warn'))+'</div>'}).join('')+'</div>'+
     '<div class="insight">No protótipo, ligar um módulo futuro ou trocar o vocabulário serve só para mostrar como fica. A escolha fica guardada neste navegador.</div>'+
@@ -2184,7 +2186,7 @@ function acaoPerfil(el){
     case 'nao-achei': toast('Marcado para revisão. O Thiago vê um alerta para checar esse pagamento com a Helen.');return true;
     case 'aprovar-pre': preMat.forEach(function(p){if(p.id===id&&p.st==='novo'){p.st='ok';planejar.unshift({id:'n'+(planejar.length+1),ini:p.ini,idade:p.idade,resp:p.resp,rel:p.rel,plano:p.plano,pref:p.hor,desde:diasAtras(0),st:'planejamento'})}});toast('Matrícula aprovada. O aluno fica <b>Em planejamento</b> até o Thiago montar o plano de atendimento; só então a agenda e a primeira mensalidade são geradas.');break;
     case 'modulos': openModal(modulosHTML()); return true;
-    case 'vocab': vocKey=VOC_PRESETS[id]?id:'padrao'; try{localStorage.setItem('vocab',vocKey)}catch(x){} document.getElementById('modal-c').innerHTML=modulosHTML(); render(); return true;
+    case 'vocab': vocKey=VOC_PRESETS[id]?id:'studio'; try{localStorage.setItem('vocab',vocKey)}catch(x){} document.getElementById('modal-c').innerHTML=modulosHTML(); render(); return true;
     case 'nova-pre': openModal(novaPreHTML()); return true;
     case 'exportar-evo': openModal(exportarEvoHTML(cliPorId(id))); return true;
     case 'mod-on': modsOn[id]=!modOn(id); try{localStorage.setItem('mods-on',JSON.stringify(modsOn))}catch(x){} document.getElementById('modal-c').innerHTML=modulosHTML(); render(); return true;
