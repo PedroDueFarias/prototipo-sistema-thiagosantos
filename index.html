@@ -903,7 +903,7 @@ var BLOCO={
   },
   linhas:function(){
     var totRec=recebido[11];
-    return '<div class="card c4"><div class="ch"><div><div class="ct">Receita por linha</div><div class="cs">Recebido em novembro'+fonte('mensalidades automáticas; eventos, loja e palestras lançados à mão','manual')+'</div></div></div><div id="ch-don" style="display:flex;justify-content:center"></div>'+
+    return '<div class="card c4"><div class="ch"><div><div class="ct">Receita por linha</div><div class="cs">Recebido em novembro'+fonte('mensalidades automáticas (planos e consultoria); home care, eventos, loja e palestras por lançamento avulso','manual')+'</div></div></div><div id="ch-don" style="display:flex;justify-content:center"></div>'+
       '<div class="legend">'+linhas.map(function(l){
         return go('financeiro','categoria='+l.k,'lg','<i style="background:'+l.c+'"></i><span>'+l.n+'</span><b>R$ '+mil(l.v)+'</b><small>'+pct(l.v,totRec)+'%</small>')}).join('')+'</div></div>';
   },
@@ -1015,7 +1015,7 @@ var KPI={
       '<div class="kpi-h">'+icon('alert')+'Inadimplentes'+goBtn()+'</div>'+
       '<div class="kpi-v">'+venc+' <small>clientes</small></div>'+
       '<div class="kpi-s"><span class="chip warn">'+pct(venc,totC)+'% da carteira</span><span>'+brl(inadV)+'</span></div>'+
-      '<div class="bar-track" style="margin-top:4px"><div class="bar-fill warn" style="width:'+pct(venc,totC)+'%"></div></div>'+fonte('mensalidades vencidas sem pagamento registrado','reg'))},
+      '<div class="bar-track" style="margin-top:4px"><div class="bar-fill warn" style="width:'+pct(venc,totC)+'%"></div></div>'+fonte('mensalidades vencidas além da carência do contrato, sem pagamento registrado','reg'))},
   perdas:function(){var perdas3=sum(saidas.slice(-3)),churn=(perdas3/3/(sum(ativos.slice(-3))/3)*100).toFixed(1).replace('.',',');
     return go(modOn('recuperacao')?'recuperacao':'clientes',modOn('recuperacao')?'status=inativo&periodo=3m':'aba=inativos&periodo=3m','card kpi',
       '<div class="kpi-h">'+icon('down').replace('class="i"','class="i neg"')+'Perdas em 3 meses'+goBtn()+'</div>'+
@@ -1236,7 +1236,7 @@ var parcerias=[
   {n:'Escola Pequeno Príncipe',tipo:'Escola',desde:'mai/23',contato:'Direção',enc:0,ativa:false,obs:'Encerrada em dez/25'}
 ];
 var lancamentos={
-  homecare:clientes.filter(function(c){return c.prof==='Thiago'}).map(function(c){return {d:c.ini+' · pacote de 4 sessões',v:800,dt:c.pagoEm||diasAtras(3)}})
+  homecare:clientes.filter(function(c){return c.prof==='Thiago'}).map(function(c){return {d:c.ini+' · home care avulso, 4 sessões no mês',v:800,dt:c.pagoEm||diasAtras(3)}})
     .concat([{d:'Avulso · avaliação domiciliar',v:800,dt:diasAtras(8)},{d:'Avulso · sessões extras',v:800,dt:diasAtras(2)}]),
   eventos:[{d:'MoveTEAM · 22 inscrições de R$ 150',v:3300,dt:diasAtras(4)}],
   consultoria:[0,1,2,3,4].map(function(i){var p=pessoa();return {d:'Consultoria online para pais · '+p.nome,v:580,dt:diasAtras([1,3,6,10,13][i])}}),
@@ -1556,11 +1556,27 @@ var PUBLICAS={login:1,convite:1,'pre-matricula':1,agendar:1};
 var SHORT={dashboard:'Dashboard',clientes:'Clientes',financeiro:'Financeiro',aulas:'Aulas',equipe:'Equipe',pais:'Pais',recuperacao:'Recuperar',parcerias:'Parcerias','prof-hoje':'Hoje','prof-alunos':'Alunos','prof-registros':'Registros','fam-inicio':'Início','fam-evolucao':'Evolução','fam-pagamentos':'Pagamentos'};
 /* módulos por negócio (HLD: ADR 0006 e 0009). A versão 1 vem com Financeiro, Aulas, Equipe, Clientes e Dashboard;
    os outros entram depois e só aparecem quando o Administrador liga o módulo */
-var MODS_V1=[['Financeiro','mensalidades, pagamentos, saídas e fluxo de caixa'],['Aulas','plano de atendimento, agenda e presença'],['Equipe','profissionais, papéis e forma de pagamento'],['Clientes','matrícula, responsáveis e saídas'],['Dashboard','exibe o que os outros módulos registram']];
-var MODS_FUT={pais:['Feedback dos pais','portal da família, registros de evolução, metas e relatórios'],recuperacao:['Recuperação e leads','inativos para recuperar, formulário da bio e funil'],parcerias:['Parcerias','clínicas e escolas parceiras']};
-var MOD_DA_ROTA={pais:'pais',recuperacao:'recuperacao',parcerias:'parcerias','prof-registros':'pais','fam-inicio':'pais','fam-evolucao':'pais','fam-pagamentos':'pais'};
+var MODS_V1=[['Financeiro','mensalidades, pagamentos, saídas e fluxo de caixa'],['Aulas','plano de atendimento, agenda, presença e registro de evolução interno'],['Equipe','profissionais, papéis e forma de pagamento'],['Clientes','matrícula, responsáveis e saídas'],['Dashboard','exibe o que os outros módulos registram']];
+var MODS_FUT={pais:['Feedback dos pais','portal da família, liberação dos registros, metas e relatórios'],recuperacao:['Recuperação e leads','inativos para recuperar, formulário da bio, pré-matrícula pela família e funil'],parcerias:['Parcerias','clínicas e escolas parceiras']};
+var MOD_DA_ROTA={pais:'pais',recuperacao:'recuperacao',parcerias:'parcerias','fam-inicio':'pais','fam-evolucao':'pais','fam-pagamentos':'pais'};
 var modsOn={}; try{modsOn=JSON.parse(localStorage.getItem('mods-on'))||{}}catch(e){modsOn={}}
 function modOn(k){return !k||!MODS_FUT[k]||!!modsOn[k]}
+/* vocabulário do negócio (HLD: ADR 0003). O padrão da BemTec é Cliente e Sessão; cada negócio escolhe os seus termos
+   na implantação. O texto das telas continua escrito com aluno/aula/cliente/sessão e é trocado na hora de mostrar. */
+var VOC_PRESETS={padrao:['Cliente','Clientes','Sessão','Sessões'],aluno:['Aluno','Alunos','Aula','Aulas'],paciente:['Paciente','Pacientes','Consulta','Consultas']};
+var vocKey='padrao'; try{vocKey=localStorage.getItem('vocab')||'padrao'}catch(e){} if(!VOC_PRESETS[vocKey]) vocKey='padrao';
+var VOC_RE=/(^|[^\p{L}])(alunos?|aulas?|clientes?|sessão|sessões)(?=$|[^\p{L}])/giu;
+function vocTermo(w){var l=w.toLowerCase(),t=VOC_PRESETS[vocKey][(/^(aula|sess)/.test(l)?2:0)+(/s$/.test(l)?1:0)];
+  return w.length>1&&w===w.toUpperCase()?t.toUpperCase():w.charAt(0)===w.charAt(0).toUpperCase()?t:t.toLowerCase()}
+function vocTexto(t){return t.replace(VOC_RE,function(m,a,w){return a+vocTermo(w)})}
+function vocFixo(n){var e=n.nodeType===1?n:n.parentNode;return !e||!e.closest||!!e.closest('script,style,[data-voc-fixo]')}
+function vocNo(n){if(vocFixo(n))return;var v=n.nodeValue,r=vocTexto(v);if(r!==v)n.nodeValue=r}
+function vocAplicar(root){
+  if(root.nodeType===3){vocNo(root);return} if(root.nodeType!==1||vocFixo(root)) return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n; while((n=w.nextNode())) vocNo(n);
+  [root].concat([].slice.call(root.querySelectorAll('[placeholder],[title],[aria-label]'))).forEach(function(e){
+    ['placeholder','title','aria-label'].forEach(function(a){var v=e.getAttribute&&e.getAttribute(a);if(v){var r=vocTexto(v);if(r!==v)e.setAttribute(a,r)}})});
+}
 function menuDe(){return perfil().menu.filter(function(k){return modOn(MOD_DA_ROTA[k])})}
 var sessao=null; try{sessao=localStorage.getItem('sessao')}catch(e){} if(!PERFIS[sessao]) sessao=null;
 function perfil(){return PERFIS[sessao]}
@@ -1603,7 +1619,7 @@ function pendenciasHTML(){
   var porProf={};aul.forEach(function(o){porProf[o.prof]=(porProf[o.prof]||0)+1});
   var itens=[
     sessao==='admin'?['aulas','aba=pendentes',aul.length,'Aulas de ontem sem presença',Object.keys(porProf).map(function(k){return k+' '+porProf[k]}).join(', ')||'tudo registrado','sem isso, aulas dadas e presença ficam erradas']:null,
-    ['clientes','aba=pre',pre.length,'Pré-matrículas para aprovar','preenchidas pelas famílias pelo link','depois da sua conferência, vão para Em planejamento'],
+    modOn('recuperacao')?['clientes','aba=pre',pre.length,'Pré-matrículas para aprovar','preenchidas pelas famílias pelo link','depois da sua conferência, vão para Em planejamento']:['clientes','aba=pre',pre.length,'Pré-matrículas a confirmar','registradas pela Gestora','quando a família confirmar, vão para Em planejamento'],
     ['financeiro','aba=extrato',ext.length,'Pagamentos da semana para conferir','registrados pela Gestora nos últimos 7 dias','bater com o extrato do banco evita erro de digitação'],
     sessao==='admin'?['clientes','aba=planejamento',planejarAbertos().length,'Clientes sem plano de atendimento','matriculados, esperando o seu plano','sem plano não há agenda, aula nem mensalidade']:null,
     sessao==='admin'?['clientes','aba=renovar',renovar().length,'Planos de atendimento a renovar','terminam nos próximos 15 dias','sem renovação a agenda acaba']:null,
@@ -1740,12 +1756,21 @@ function salvarPlano(form){
   toast('Plano de '+x.ini+' salvo. Cronograma gerado: <b>'+n+' aulas</b> de '+dm(ini)+' a '+dmy(pa.fim)+', cada uma já com o profissional.'+(novo?' A primeira mensalidade foi gerada e o aluno passa a <b>Ativo</b>.':(dias.length!==PVEZ[x.plano]?' Atenção: o plano comercial prevê '+PVEZ[x.plano]+' por semana; confira o valor com a Helen.':'')));
   render();
 }
+var PARAMS_CONTRATO=[['Metas','100 clientes, inadimplência até 8%, presença de 90%',1],['Semáforos','faixas de "no ritmo", "estável" e churn',0],
+  ['Cliente ativo','quem conta como ativo (pausa e férias contam?)',0],['Cliente inadimplente','dias de carência depois do vencimento',0],
+  ['Falta e reposição','prazo para repor, se falta avisada dá reposição, se falta conta no pagamento do profissional',0],
+  ['Multa, juros e descontos','percentuais e regra para vencimento em fim de semana ou feriado',0]];
 function modulosHTML(){
-  return '<h2 id="modal-t">Módulos do studio</h2><p class="cs">Cada negócio liga só os módulos que contratou. A versão 1 vem com os cinco abaixo; os outros entram depois e aparecem sozinhos no menu e no dashboard quando forem ligados.</p>'+
+  return '<h2 id="modal-t">Módulos e configuração do studio</h2><p class="cs">Cada negócio liga só os módulos que contratou. A versão 1 vem com os cinco abaixo; os outros entram depois e aparecem sozinhos no menu e no dashboard quando forem ligados.</p>'+
     '<div class="ct" style="margin-top:12px">Versão 1</div><div class="kvs">'+MODS_V1.map(function(m){return '<div class="kv"><span>'+m[0]+'</span><b class="tx">'+m[1]+'</b>'+chip('Incluído','good')+'</div>'}).join('')+'</div>'+
     '<div class="ct" style="margin-top:16px">Depois da versão 1</div><div class="kvs">'+Object.keys(MODS_FUT).map(function(k){var on=modOn(k);
       return '<div class="kv"><span>'+MODS_FUT[k][0]+'</span><b class="tx">'+MODS_FUT[k][1]+'</b><button type="button" class="sw" role="switch" aria-checked="'+on+'" aria-label="Ligar '+MODS_FUT[k][0]+' para demonstração" data-act="mod-on" data-id="'+k+'"></button></div>'}).join('')+'</div>'+
-    '<div class="insight">No protótipo, ligar um módulo futuro serve só para mostrar como ele vai ser. A escolha fica guardada neste navegador.</div>'+
+    '<div class="ct" style="margin-top:16px">Vocabulário</div><p class="cs">Definido na implantação. O padrão da BemTec é Cliente e Sessão, e cada negócio pode usar os seus termos.</p>'+
+    '<div class="filters" style="margin-top:8px" data-voc-fixo>'+Object.keys(VOC_PRESETS).map(function(k){var v=VOC_PRESETS[k],on=k===vocKey;
+      return '<button type="button" class="chip '+(on?'info on':'mute')+'" aria-pressed="'+on+'" data-act="vocab" data-id="'+k+'">'+v[0]+' e '+v[2]+(k==='padrao'?' (padrão)':'')+'</button>'}).join('')+'</div>'+
+    '<div class="ct" style="margin-top:16px">Parâmetros do contrato</div><p class="cs">Cada negócio define estas regras no contrato com a DGTec. A DGTec configura na implantação, e os indicadores usam esses valores.</p><div class="kvs">'+
+      PARAMS_CONTRATO.map(function(x){return '<div class="kv"><span>'+x[0]+'</span><b class="tx">'+x[1]+'</b>'+(x[2]?chip('Exemplo do piloto','info'):chip('A definir no contrato','warn'))+'</div>'}).join('')+'</div>'+
+    '<div class="insight">No protótipo, ligar um módulo futuro ou trocar o vocabulário serve só para mostrar como fica. A escolha fica guardada neste navegador.</div>'+
     '<div class="acts">'+btn('Pronto','fechar-modal','','pri','check')+'</div>';
 }
 
@@ -1770,11 +1795,22 @@ function registrarPagHTML(c){
     (modOn('pais')?'<label class="check"><input type="checkbox" name="recibo" checked> Disponibilizar o recibo no portal da família</label>':'')+
     '<div class="auth-err" id="pag-err" role="alert"></div><button class="btn pri big" type="submit">'+icon('check')+'Registrar pagamento</button></form>';
 }
+function novaPreHTML(){
+  return '<h2 id="modal-t">Nova pré-matrícula</h2><p class="cs">Com os dados que a família passou. Na versão 1, só a Gestora registra.</p><form class="form" id="pre-gestor-form" novalidate>'+
+    '<div class="two"><label class="fld"><span>Nome do aluno</span><input class="inp" name="aluno" autocomplete="off"></label><label class="fld"><span>Idade</span><input class="inp" name="idade" inputmode="numeric"></label></div>'+
+    '<div class="two"><label class="fld"><span>Responsável</span><input class="inp" name="resp" autocomplete="off"></label><label class="fld"><span>Relação</span><select class="inp" name="rel"><option>Mãe</option><option>Pai</option><option>Responsável</option></select></label></div>'+
+    '<div class="fld"><span>Plano de interesse</span>'+pickGroup('plano',planos.map(function(p){return p.n}),[1],true)+'</div>'+
+    '<label class="fld"><span>Horário preferido</span><input class="inp" name="hor" placeholder="Ex.: terça e quinta, à tarde"></label>'+
+    '<div class="fld"><span>Como conheceu</span>'+pickGroup('origem',['Instagram','Indicação','WhatsApp','Passou no studio'],[0],true)+'</div>'+
+    '<div class="auth-err" id="preg-err" role="alert"></div><button class="btn pri big" type="submit">'+icon('check')+'Salvar pré-matrícula</button></form>';
+}
 function preMatHTML(){
-  return '<div class="insight">A família preenche a <a class="lnk" href="#pre-matricula">pré-matrícula pelo link</a> (dados, responsável financeiro e termo LGPD). Você só confere, define profissional e horário, e aprova. '+btn('Copiar link da pré-matrícula','copiar-link','pre-matricula','sm')+'</div>'+
-    cardList('Pré-matrículas','Enviadas pelas famílias',preMat.map(function(p){
-      return li(av(p.ini,p.st==='novo'?'warn':'good'),p.ini+' · '+p.idade+' anos · interesse no '+PNOME[p.plano],p.rel+': '+p.resp+' · prefere '+p.hor+' · '+p.origem+' · enviada '+quando(p.quando)+' · termo LGPD aceito',
-        p.st==='novo'?btn('Aprovar matrícula','aprovar-pre',p.id,'pri','check')+btn('Chamar no WhatsApp','lead',p.id,'wa','chat'):chip('Matriculado','good'),null)}));
+  var pub=modOn('recuperacao');
+  return (pub?'':'<div class="insight">Na versão 1, a pré-matrícula é feita por você: anote os dados que a família passou (WhatsApp, telefone ou visita), o interesse e o horário preferido. Quando ela confirmar, toque em Confirmar matrícula. O formulário para a própria família preencher entra com o módulo Recuperação e leads. '+btn('Nova pré-matrícula','nova-pre','','sm pri','plus')+'</div>')+
+    (!pub?'':'<div class="insight">A família preenche a <a class="lnk" href="#pre-matricula">pré-matrícula pelo link</a> (dados, responsável financeiro e termo LGPD). Você só confere, define profissional e horário, e aprova. '+btn('Copiar link da pré-matrícula','copiar-link','pre-matricula','sm')+'</div>')+
+    cardList('Pré-matrículas',pub?'Enviadas pelas famílias':'Registradas pela Gestora',preMat.map(function(p){
+      return li(av(p.ini,p.st==='novo'?'warn':'good'),p.ini+' · '+p.idade+' anos · interesse no '+PNOME[p.plano],p.rel+': '+p.resp+' · prefere '+p.hor+' · '+(pub?'':'conheceu por ')+p.origem+(pub?' · enviada ':' · registrada ')+quando(p.quando)+(pub?' · termo LGPD aceito':' · termo LGPD na matrícula'),
+        p.st==='novo'?btn(pub?'Aprovar matrícula':'Confirmar matrícula','aprovar-pre',p.id,'pri','check')+btn('Chamar no WhatsApp','lead',p.id,'wa','chat'):chip('Matriculado','good'),null)}));
 }
 function aulasPendentesHTML(){
   return '<div class="insight">'+icon('alert')+' Cada aula da agenda nasce do plano de atendimento montado pelo Thiago. O profissional só confirma presença ou falta no celular. Se ninguém marcar, a aula fica aqui, e não é contada como dada.</div>'+
@@ -1791,12 +1827,12 @@ function clienteHTML(){
   h+='<div class="card hero"><div class="hero-l">'+av(c.ini,'lg')+'<div><div class="ct" style="font-size:20px">'+c.ini+' · '+c.idade+' anos</div>'+
     '<div class="cs">'+c.serv+' com '+c.prof+' · aluno desde '+my(c.desde)+'</div>'+
     '<div class="filters" style="margin-top:8px">'+chip('Plano '+PNOME[c.plano]+' · '+PVEZ[c.plano]+'x por semana','info')+(prof?'':finChip(c))+chip('Consentimento assinado','good')+'</div></div></div>'+
-    '<div class="hero-r">'+(prof?(modOn('pais')?btn('Registrar aula','registrar-cli',c.id,'pri','doc'):''):(sessao==='admin'?btn('Editar plano','editar-plano',c.id,'pri','edit'):'')+(c.fin==='vencida'?btn('Cobrar no WhatsApp','cobrar',c.id,'wa','chat'):'')+(modOn('pais')?btn('Enviar acesso ao portal','portal',c.id,'','send'):'')+btn('Gerar recibo','recibo',c.id,'','doc'))+'</div></div>';
+    '<div class="hero-r">'+(prof?btn('Registrar evolução','registrar-cli',c.id,'pri','doc'):(sessao==='admin'?btn('Editar plano','editar-plano',c.id,'pri','edit')+btn('Exportar evolução','exportar-evo',c.id,'','doc'):'')+(c.fin==='vencida'?btn('Cobrar no WhatsApp','cobrar',c.id,'wa','chat'):'')+(modOn('pais')?btn('Enviar acesso ao portal','portal',c.id,'','send'):'')+btn('Gerar recibo','recibo',c.id,'','doc'))+'</div></div>';
   var meses=[];for(var i=5;i>=0;i--){var d=new Date(2026,10-i,1);if(d<new Date(c.desde.getFullYear(),c.desde.getMonth(),1))continue;
     var st=i===0?c.fin:(i===1&&c.parcelas>1?'vencida':'pago');
     meses.push('<div class="kv"><span>'+MES[d.getMonth()]+'/'+String(d.getFullYear()).slice(2)+'</span><b>'+brl(c.valor)+'</b>'+
       (st==='pago'?chip(i===0?'Pago em '+dm(c.pagoEm):'Pago','good'):st==='avencer'?chip('Vence '+dm(c.due),'warn'):chip('Em aberto','bad'))+'</div>')}
-  var aulas=registrosLiberadosDe(c).slice(0,5).map(function(r,k){return '<div class="kv"><span>'+dm(r.data)+'</span><b class="tx">'+r.ativ+'</b>'+(k===0&&!prof?chip('Por liberar','warn'):chip('Liberado à família','good'))+'</div>'});
+  var aulas=registrosLiberadosDe(c).slice(0,5).map(function(r,k){return '<div class="kv"><span>'+dm(r.data)+'</span><b class="tx">'+r.ativ+'</b>'+(!modOn('pais')?chip('Interno','mute'):k===0&&!prof?chip('Por liberar','warn'):chip('Liberado à família','good'))+'</div>'});
   var resp='<div class="card '+(prof||!modOn('pais')?'c6':'c4')+'"><div class="ct">Responsáveis</div><div class="kvs">'+
       '<div class="kv"><span>'+c.rel+'</span><b>'+c.resp+'</b>'+chip(prof?'Principal':'Financeiro','info')+'</div>'+
       (prof?'':'<div class="kv"><span>WhatsApp</span><b>'+c.fone+'</b></div>')+
@@ -1814,9 +1850,9 @@ function clienteHTML(){
   if(!modOn('pais')) fam='';
   h+='<section class="grid g12">'+planoCardHTML(c)+resp+(prof?'':cob)+fam+
     (prof?'':'<div class="card '+(gest||!modOn('pais')?'c12':'c6')+'"><div class="ct">Mensalidades</div><div class="cs">Pago quando a Helen registra; vencida sozinha pela data</div><div class="kvs">'+meses.join('')+'</div></div>')+
-    (gest||!modOn('pais')?'':'<div class="card '+(prof?'c12':'c6')+'"><div class="ct">Últimas aulas</div><div class="cs">Registradas pelo profissional. A família só vê depois de liberado.</div><div class="kvs">'+aulas.join('')+'</div></div>'+
-      '<div class="card c12"><div class="ch"><div><div class="ct">Plano terapêutico</div><div class="cs">Metas do semestre, revisadas com a família. Visível no portal dos pais.</div></div>'+chip('Liberado à família','good')+'</div><div class="rows">'+
-      metasDe(c).map(function(m){return row(m[0],'<b>'+m[1]+'%</b> da meta',m[1],m[1]<50?'warn':'')}).join('')+'</div></div>')+
+    (gest?'':'<div class="card '+(prof||!modOn('pais')?'c12':'c6')+'"><div class="ct">Últimas aulas</div><div class="cs">'+(modOn('pais')?'Registradas pelo profissional. A família só vê depois de liberado.':'Registro de evolução interno'+(sessao==='admin'?'. Se a família pedir, use Exportar evolução.':'; a família não acessa na versão 1.'))+'</div><div class="kvs">'+aulas.join('')+'</div></div>'+
+      (!modOn('pais')?'':'<div class="card c12"><div class="ch"><div><div class="ct">Plano terapêutico</div><div class="cs">Metas do semestre, revisadas com a família. Visível no portal dos pais.</div></div>'+chip('Liberado à família','good')+'</div><div class="rows">'+
+      metasDe(c).map(function(m){return row(m[0],'<b>'+m[1]+'%</b> da meta',m[1],m[1]<50?'warn':'')}).join('')+'</div></div>'))+
   '</section>';
   if(gest) h+='<div class="insight">'+icon('alert')+' Objetivos, sequência de aulas e registros não aparecem para o perfil Gestor (LGPD: dado de saúde de criança). Você vê só a parte operacional do plano.</div>';
   return h+'<p class="foot">Protótipo com dados fictícios. Ficha vista pelo perfil '+perfil().papel+'.</p>';
@@ -1830,16 +1866,25 @@ function registroForm(a){
     '<div class="fld"><span>Presença</span>'+pickGroup('pres',['Presente','Falta avisada','Falta sem aviso'],[0],true)+'</div>'+
     '<div class="fld"><span>Atividades</span>'+pickGroup('ativ',ATIV.slice(0,6),[0],false)+'</div>'+
     '<div class="fld"><span>Como foi</span>'+pickGroup('como',['Difícil','Regular','Boa','Excelente'],[2],true)+'</div>'+
-    '<label class="fld"><span>Observação para a família (opcional)</span><textarea class="inp" name="obs" rows="3" placeholder="Ex.: completou 4 de 5 estações sem ajuda física."></textarea></label>'+
-    '<div class="fld row-sw"><span>Liberar para a família agora?</span><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Liberar para a família agora" data-sw></button><small>Desligado por padrão: o registro fica em revisão até alguém liberar.</small></div>'+
+    '<label class="fld"><span>'+(modOn('pais')?'Observação para a família (opcional)':'Observação (interna, opcional)')+'</span><textarea class="inp" name="obs" rows="3" placeholder="Ex.: completou 4 de 5 estações sem ajuda física."></textarea></label>'+
+    (modOn('pais')?'<div class="fld row-sw"><span>Liberar para a família agora?</span><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Liberar para a família agora" data-sw></button><small>Desligado por padrão: o registro fica em revisão até alguém liberar.</small></div>':
+      '<div class="insight">Registro interno: na versão 1 a família não acessa. Se ela pedir, o Thiago exporta a evolução pela ficha do aluno e envia pelo canal que ela pediu.</div>')+
     '<button type="submit" class="btn pri big">'+icon('check')+'Salvar registro</button></form>';
+}
+function exportarEvoHTML(c){
+  return '<h2 id="modal-t">Exportar evolução</h2><p class="cs">'+c.ini+' · para enviar à família quando ela pedir</p><form class="form" id="exp-form" data-cli="'+c.id+'">'+
+    '<div class="fld"><span>Período</span>'+pickGroup('periodo',['Último mês','Últimos 3 meses','Plano atual'],[0],true)+'</div>'+
+    '<div class="fld"><span>Formato</span>'+pickGroup('formato',['PDF','Texto'],[0],true)+'</div>'+
+    '<div class="insight">A exportação fica na auditoria (quem, quando, de qual aluno e período). O sistema não envia conteúdo clínico pelo WhatsApp: você baixa o arquivo e envia pelo canal que a família pediu.</div>'+
+    '<button class="btn pri big" type="submit">'+icon('doc')+'Gerar arquivo</button></form>';
 }
 function registroRapidoHTML(){
   var rc=fp().id&&cliPorId(fp().id);
   return '<section class="grid g12"><div class="c7">'+registroForm(rc?{id:'',h:'agora',c:rc}:agendaHoje[13])+'</div>'+
     '<div class="card c5"><div class="ct">Por que assim</div><ul class="todo" style="margin-top:12px">'+
-      '<li>Tudo em toques, sem digitar, para caber entre uma aula e outra.</li><li>A observação é opcional e vai para revisão.</li>'+
-      '<li>Nada aparece para a família sem liberação (padrão: não liberar).</li><li>Esses registros alimentam o portal dos pais, os relatórios e os números de aulas dadas.</li></ul></div></section>';
+      '<li>Tudo em toques, sem digitar, para caber entre uma aula e outra.</li>'+(modOn('pais')?'<li>A observação é opcional e vai para revisão.</li>'+
+      '<li>Nada aparece para a família sem liberação (padrão: não liberar).</li><li>Esses registros alimentam o portal dos pais, os relatórios e os números de aulas dadas.</li>':
+      '<li>A observação é opcional.</li><li>Na versão 1 o registro é interno: a família não acessa. Se pedir, o Thiago exporta.</li><li>A presença conta como aula dada; o registro guarda a evolução.</li>')+'</ul></div></section>';
 }
 
 /* ---------- perfil Profissional (item 2) ---------- */
@@ -1848,11 +1893,11 @@ function profHojeHTML(){
   var au=minhasAulas(),feitas=au.filter(function(a){return a.pres!==undefined}).length,semReg=au.filter(function(a){return a.st==='concluida'&&!a.reg}).length;
   var meus=clientes.filter(function(c){return c.prof===perfil().n}),sem=sum(meus.map(function(c){return PVEZ[c.plano]}));
   var h=stats([stat('Aulas hoje',au.length,'terça, 17 de novembro'),stat('Presença marcada',feitas+' de '+au.length,feitas<au.length?'falta marcar':'tudo marcado',feitas<au.length?'warn':'good'),
-    modOn('pais')?stat('Sem registro',semReg,'aulas já dadas',semReg?'warn':''):stat('Faltas hoje',au.filter(function(a){return a.pres===false}).length,'reposição pelo plano'),stat('Na semana',sem+' aulas',meus.length+' alunos')]);
+    stat('Sem registro',semReg,'aulas já dadas',semReg?'warn':''),stat('Na semana',sem+' aulas',meus.length+' alunos')]);
   h+=cardList('Minhas aulas de hoje','Toque em Presente ou Falta logo depois da aula. É isso que conta como aula dada.',au.map(function(a){var s=STA[a.st];
-    var acts=a.pres===undefined?btn('Presente','presente',a.id,'pri big','check')+btn('Falta','falta',a.id,'big'):a.pres===false?chip('Falta','bad')+btn('Sugerir reposição','repor',a.c.id):(!modOn('pais')?chip('Presente','good'):a.reg?chip('Presente','good')+chip('Registro feito','good'):chip('Presente','good')+btn('Registrar evolução','registrar-aula',a.id,'pri','doc'));
+    var acts=a.pres===undefined?btn('Presente','presente',a.id,'pri big','check')+btn('Falta','falta',a.id,'big'):a.pres===false?chip('Falta','bad')+btn('Sugerir reposição','repor',a.c.id):(a.reg?chip('Presente','good')+chip('Registro feito','good'):chip('Presente','good')+btn('Registrar evolução','registrar-aula',a.id,'pri','doc'));
     return li('<span class="hh">'+a.h+'</span>',a.c.ini+' · '+a.c.idade+' anos',a.c.serv+' · '+(a.c.serv==='Home care'?'na casa da família':'studio Jatiúca')+(a.pres===undefined?' · '+s[0].toLowerCase():''),acts,null)}));
-  h+='<div class="insight">A agenda vem do plano de atendimento de cada aluno, montado pelo Thiago. Você não cadastra aula: só confirma presença'+(modOn('pais')?' e, se quiser, registra a evolução':'')+'. Se esquecer, a aula aparece como pendência para o Thiago.</div>';
+  h+='<div class="insight">A agenda vem do plano de atendimento de cada aluno, montado pelo Thiago. Você não cadastra aula: só confirma presença'+' e, se quiser, registra a evolução'+(modOn('pais')?'':' (interna na versão 1)')+'. Se esquecer, a aula aparece como pendência para o Thiago.</div>';
   return h+'<p class="foot">Protótipo com dados fictícios. Visão do perfil Profissional.</p>';
 }
 function profAlunosHTML(){
@@ -1863,14 +1908,14 @@ function profAlunosHTML(){
 }
 function profRegistrosHTML(){
   var f=fp(),eu=perfil().n,meus=registros.filter(function(r){return r.c.prof===eu}),rels=clientes.filter(function(c){return c.prof===eu&&c.relatorio});
-  var h=tabsHTML('prof-registros',[{f:'',n:'Meus registros',q:meus.length},{f:'aba=relatorios',n:'Relatórios pedidos',q:rels.length},{f:'aba=novo',n:'Novo registro'}]);
+  var h=tabsHTML('prof-registros',[{f:'',n:'Meus registros',q:meus.length}].concat(modOn('pais')?[{f:'aba=relatorios',n:'Relatórios pedidos',q:rels.length}]:[],[{f:'aba=novo',n:'Novo registro'}]));
   if(f.aba==='novo'){var a=f.aula?agendaHoje.filter(function(x){return x.id===f.aula})[0]:null,c=f.id?cliPorId(f.id):null;
     if(!a) a={id:'',h:a?a.h:'agora',c:c||minhasAulas()[minhasAulas().length-1].c};
     return h+registroForm(a)+'<p class="foot">Protótipo com dados fictícios.</p>';}
-  if(f.aba==='relatorios') return h+cardList('Relatórios pedidos pelas famílias','Feitos pelo botão “Pedir relatório” no portal dos pais',rels.map(function(c){var r=c.relatorio;
+  if(f.aba==='relatorios'&&modOn('pais')) return h+cardList('Relatórios pedidos pelas famílias','Feitos pelo botão “Pedir relatório” no portal dos pais',rels.map(function(c){var r=c.relatorio;
       return li(av(c.ini),r.tipo,'Pedido por '+c.resp+' '+quando(r.pedido)+' · prazo em '+r.prazo+' dias',chip(r.st,r.st==='Aguardando'?'mute':'info')+btn(r.st==='Aguardando'?'Começar':'Continuar','relatorio',c.id,'pri'),null)}),'','Nenhum relatório pedido para você.')+'<p class="foot">Protótipo com dados fictícios.</p>';
-  return h+cardList('Meus registros','Os mais recentes. Você mesma pode liberar para a família depois de revisar.',meus.map(function(r){
-      return li(av(r.c.ini),r.ativ,r.c.ini+' · '+dm(r.data)+(r.obs?' · “'+r.obs+'”':''),r.liberado?chip('Liberado à família','good'):chip('Em revisão','warn')+btn('Liberar','liberar',r.id,'pri','check'),null)}),
+  return h+cardList('Meus registros',modOn('pais')?'Os mais recentes. Você mesma pode liberar para a família depois de revisar.':'Os mais recentes. Registro interno: a família não acessa na versão 1.',meus.map(function(r){
+      return li(av(r.c.ini),r.ativ,r.c.ini+' · '+dm(r.data)+(r.obs?' · “'+r.obs+'”':''),!modOn('pais')?chip('Interno','mute'):r.liberado?chip('Liberado à família','good'):chip('Em revisão','warn')+btn('Liberar','liberar',r.id,'pri','check'),null)}),
     '<a class="btn pri" href="'+href('prof-registros','aba=novo')+'">'+icon('plus')+'Novo registro</a>','Nenhum registro ainda.')+'<p class="foot">Protótipo com dados fictícios.</p>';
 }
 
@@ -1938,7 +1983,7 @@ function loginHTML(){
     '<div class="card demo"><b>Acesso do protótipo</b><span>Senha <code>123</code> para todos. Toque em um perfil para preencher.</span>'+
       '<div class="demo-l">'+[['admin','Administrador','Thiago'],['gestor','Gestor','Helen'],['profissional','Profissional','Marina'],['pais','Família',modOn('pais')?'mãe do Lucas':'depois da versão 1']].map(function(x){
         return '<button type="button" data-login="'+x[0]+'"><code>'+x[0]+'</code><small>'+x[1]+' · '+x[2]+'</small></button>'}).join('')+'</div></div>'+
-    '<p class="pub-links">Páginas públicas, sem login: '+(modOn('recuperacao')?'<a href="#agendar?origem=instagram">Agende uma avaliação</a> · ':'')+'<a href="#pre-matricula">Pré-matrícula</a></p><p class="pub-links">Sistema <b>BemTec</b>, da DGTec · Dué Gestão e Tecnologia</p></div>';
+    (modOn('recuperacao')?'<p class="pub-links">Páginas públicas, sem login: <a href="#agendar?origem=instagram">Agende uma avaliação</a> · <a href="#pre-matricula">Pré-matrícula</a></p>':'')+'<p class="pub-links">Sistema <b>BemTec</b>, da DGTec · Dué Gestão e Tecnologia</p></div>';
 }
 function conviteHTML(){
   var c=famCli,p=fp().passo||'1',h='<div class="auth"><div class="card auth-card wide">'+marcaPub('Primeiro acesso da família');
@@ -2139,6 +2184,9 @@ function acaoPerfil(el){
     case 'nao-achei': toast('Marcado para revisão. O Thiago vê um alerta para checar esse pagamento com a Helen.');return true;
     case 'aprovar-pre': preMat.forEach(function(p){if(p.id===id&&p.st==='novo'){p.st='ok';planejar.unshift({id:'n'+(planejar.length+1),ini:p.ini,idade:p.idade,resp:p.resp,rel:p.rel,plano:p.plano,pref:p.hor,desde:diasAtras(0),st:'planejamento'})}});toast('Matrícula aprovada. O aluno fica <b>Em planejamento</b> até o Thiago montar o plano de atendimento; só então a agenda e a primeira mensalidade são geradas.');break;
     case 'modulos': openModal(modulosHTML()); return true;
+    case 'vocab': vocKey=VOC_PRESETS[id]?id:'padrao'; try{localStorage.setItem('vocab',vocKey)}catch(x){} document.getElementById('modal-c').innerHTML=modulosHTML(); render(); return true;
+    case 'nova-pre': openModal(novaPreHTML()); return true;
+    case 'exportar-evo': openModal(exportarEvoHTML(cliPorId(id))); return true;
     case 'mod-on': modsOn[id]=!modOn(id); try{localStorage.setItem('mods-on',JSON.stringify(modsOn))}catch(x){} document.getElementById('modal-c').innerHTML=modulosHTML(); render(); return true;
     case 'fechar-modal': closeModal(); return true;
     case 'montar-plano': openModal(planoFormHTML(planejar.filter(function(x){return x.id===id})[0],true)); return true;
@@ -2183,6 +2231,12 @@ function enviarForm(form){
   if(id==='pre-form'){var er=document.getElementById('pre-err');if(!form.resp.value.trim()||!form.fone.value.trim()||!form.aluno.value.trim()){er.textContent='Preencha o nome do responsável, o WhatsApp e o nome da criança.';return}if(!form.lgpd.checked){er.textContent='Para enviar, aceite o termo de consentimento.';return}
     var nm=form.aluno.value.trim().split(/\s+/),pl=picked(form,'plano')[0]||'';preMat.unshift({id:'p'+(preMat.length+1),resp:form.resp.value.trim(),rel:form.rel.value,ini:nm.join(' '),idade:'?',plano:/premium/i.test(pl)?'premium':/b.sico/i.test(pl)?'basico':'essencial',hor:(picked(form,'periodo').join(' ou ')||'a combinar').toLowerCase(),quando:diasAtras(0),origem:'Link da pré-matrícula',st:'novo'});
     location.hash='#pre-matricula?enviado=1';return}
+  if(id==='pre-gestor-form'){var eg=document.getElementById('preg-err'),nmg=form.aluno.value.trim();if(!nmg||!form.resp.value.trim()){eg.textContent=vocTexto('Preencha o nome do aluno e do responsável.');return}
+    var pn=picked(form,'plano')[0],pk=(planos.filter(function(x){return x.n===pn})[0]||planos[0]).k;
+    preMat.unshift({id:'p'+(preMat.length+1),resp:form.resp.value.trim(),rel:form.rel.value,ini:nmg,idade:form.idade.value.trim()||'?',plano:pk,hor:form.hor.value.trim()||'a combinar',quando:diasAtras(0),origem:picked(form,'origem')[0]||'WhatsApp',st:'novo'});
+    closeModal();toast('Pré-matrícula de '+nmg+' salva. Quando a família confirmar, toque em Confirmar matrícula.');render();return}
+  if(id==='exp-form'){var ec=cliPorId(form.getAttribute('data-cli'));closeModal();
+    toast('Evolução de '+ec.ini+' ('+(picked(form,'periodo')[0]||'Último mês').toLowerCase()+') exportada em '+(picked(form,'formato')[0]||'PDF')+'. Fica na auditoria: exportado por '+perfil().curto+' em 17/11. Envie pelo canal que a família pediu.');return}
   if(id==='lead-form'){var el=document.getElementById('lead-err');if(!form.nome.value.trim()||!form.fone.value.trim()){el.textContent='Preencha seu nome e o WhatsApp.';return}
     var o=form.getAttribute('data-origem');leads.unshift({id:'l'+leads.length,ini:form.crianca.value.trim()||'Criança (nome não informado)',idade:form.idade.value||'?',resp:form.nome.value.trim(),rel:'Responsável',etapa:'contato',origem:o.charAt(0).toUpperCase()+o.slice(1),data:diasAtras(0),interesse:picked(form,'interesse')[0]||'Psicomotricidade',form:true,semResp:0});
     location.hash='#agendar?enviado=1&origem='+o;return}
@@ -2194,11 +2248,11 @@ function enviarForm(form){
     closeModal();toast('Pagamento de '+pc.ini+' registrado ('+brl(v)+'). Fica na auditoria: registrado por '+perfil().curto+' em 17/11.'+(form.recibo&&form.recibo.checked?' O recibo já está no portal da família.':' O recibo fica disponível na ficha do aluno.'));render();return}
   if(id==='registro-form'){
     var cli=cliPorId(form.getAttribute('data-cli')),aula=agendaHoje.filter(function(x){return x.id===form.getAttribute('data-aula')})[0],
-        lib=form.querySelector('[data-sw]').getAttribute('aria-checked')==='true',at=picked(form,'ativ'),pres=picked(form,'pres')[0];
+        sw=form.querySelector('[data-sw]'),lib=!!sw&&sw.getAttribute('aria-checked')==='true',at=picked(form,'ativ'),pres=picked(form,'pres')[0];
     registros.unshift({id:'r'+(registros.length+10),c:cli,data:diasAtras(0),ativ:at.join(' + ')||'Aula do dia',obs:form.obs.value.trim(),liberado:lib});
     if(aula){aula.reg=true;aula.pres=pres==='Presente';aula.st=pres==='Presente'?'concluida':'falta'}
-    toast('Registro de '+cli.ini+' salvo'+(lib?' e liberado para a família, que recebe só um aviso com o link.':'. Ele fica em revisão até ser liberado.'));
-    location.hash=sessao==='profissional'?'#prof-registros':'#pais?pendencia=liberar';
+    toast('Registro de '+cli.ini+' salvo'+(lib?' e liberado para a família, que recebe só um aviso com o link.':modOn('pais')?'. Ele fica em revisão até ser liberado.':'. Fica interno: a família não acessa na versão 1.'));
+    location.hash=sessao==='profissional'?'#prof-registros':modOn('pais')?'#pais?pendencia=liberar':'#cliente?id='+cli.id;
   }
 }
 TELAS['prof-hoje']=profHojeHTML;TELAS['prof-alunos']=profAlunosHTML;TELAS['prof-registros']=profRegistrosHTML;
@@ -2273,7 +2327,8 @@ function render(){
   var key=state.route, pub=!!PUBLICAS[key], view=document.getElementById('view');
   document.body.classList.toggle('pub',pub);
   ['admin','gestor','profissional','familia'].forEach(function(k){document.body.classList.toggle('perfil-'+k,!pub&&sessao===k)});
-  if(pub){ultimaTela=key;view.className='';view.innerHTML=PUB[key]();document.title=ROUTES[key].t+' · Studio Thiago Santos';return}
+  if(pub&&key==='pre-matricula'&&!modOn('recuperacao')){location.hash='#login';return}
+  if(pub){ultimaTela=key;view.className='';view.innerHTML=PUB[key]();document.title=vocTexto(ROUTES[key].t)+' · Studio Thiago Santos';return}
   if(sessao==='familia'&&!modOn('pais')){sair();return}
   var p=perfil();
   document.getElementById('top').innerHTML=topHTML(key);
@@ -2284,7 +2339,7 @@ function render(){
   document.getElementById('side-foot').innerHTML='<b>'+p.n+'</b><br>Perfil '+p.papel+' · versão 1.0 do protótipo, com dados fictícios<br><button type="button" class="lnk" data-act="sair">Sair</button>';
   view.className=state.src?'src-on':'';
   view.innerHTML = key==='dashboard' ? (sessao==='gestor'?painelGestorHTML():painelHTML()) : TELAS[key]();
-  document.title = ROUTES[key].t+' · Studio Thiago Santos';
+  document.title = vocTexto(ROUTES[key].t)+' · Studio Thiago Santos';
   if(key==='dashboard'&&sessao==='admin') drawAll();
   if(key==='dashboard'&&ultimaTela!=='dashboard') entradaDash(view); else if(revObs&&key!=='dashboard'){revObs.disconnect();revObs=null}
   ultimaTela=key;
@@ -2380,6 +2435,9 @@ document.addEventListener('click',function(ev){
   if(t.id==='sheet') closeSheet();
 });
 window.addEventListener('hashchange',setRoute);
+vocAplicar(document.body);
+new MutationObserver(function(ms){ms.forEach(function(m){
+  if(m.type==='characterData') vocNo(m.target); else [].forEach.call(m.addedNodes,vocAplicar)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 document.addEventListener('submit',function(ev){ev.preventDefault();enviarForm(ev.target)});
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape')closeModal()});
 document.addEventListener('input',function(ev){
