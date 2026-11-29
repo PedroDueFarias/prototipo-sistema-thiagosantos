@@ -20,7 +20,7 @@
    Layout: menu lateral no notebook, barra inferior no celular, tudo em cards clicáveis. */
 :root{
   --bg:#F4F4F5; --surface:#ffffff; --surface-2:#f7f7f8; --ink:#14262e; --muted:#5d6e77; --line:#EAE9EB;
-  --brand:#11A69C; --brand-ink:#0b766f; --brand-soft:#dcf3f1;
+  --brand:#11A69C; --brand-ink:#0b766f; --brand-soft:#dcf3f1; --brand2:#406EC1;
   --good:#4f8a17; --good-fill:#8DC53E; --good-soft:#eaf5d9; --warn:#b97300; --warn-soft:#fdf0d5; --bad:#B20042; --bad-soft:#fde3ec; --info:#406EC1; --info-soft:#e5ecf8;
   --s1:#11A69C; --s2:#406EC1; --s3:#e8a317; --s4:#FF3981; --s5:#127BBA; --s6:#9aa3ab; --s7:#8DC53E; --s8:#3DA9B4;
   --plan:#10282f; --shadow:0 1px 2px rgba(16,40,47,.05),0 6px 18px rgba(16,40,47,.04);
@@ -29,7 +29,7 @@
 }
 :root[data-theme="dark"]{
   --bg:#0a1a1f; --surface:#112328; --surface-2:#0e1f24; --ink:#e8f3f4; --muted:#8fa9b0; --line:#1f3a41;
-  --brand:#2BC7BB; --brand-ink:#7fe3da; --brand-soft:#123b3c;
+  --brand:#2BC7BB; --brand-ink:#7fe3da; --brand-soft:#123b3c; --brand2:#6f93e0;
   --good:#a6dc62; --good-fill:#8DC53E; --good-soft:#243511; --warn:#f0b43c; --warn-soft:#3b2d0c; --bad:#FF3981; --bad-soft:#3d1426; --info:#7fa3ec; --info-soft:#1a2a4a;
   --s1:#2BC7BB; --s2:#6f93e0; --s3:#f0b43c; --s4:#FF3981; --s5:#4ba6e0; --s6:#8fa4ac; --s7:#a5d95e; --s8:#5cc2cc;
   --plan:#e8f3f4; --shadow:0 1px 2px rgba(0,0,0,.3);
@@ -384,6 +384,16 @@ select.inp{appearance:auto}
 .auth-err{color:var(--bad);font-size:13px;font-weight:600;min-height:1px}
 .auth-err:empty{display:none}
 /* páginas públicas e login */
+:root[data-wl]{--brand-ink:color-mix(in srgb,var(--brand) 78%,#000);--brand-soft:color-mix(in srgb,var(--brand) 14%,#fff)}
+:root[data-wl][data-theme="dark"]{--brand-ink:color-mix(in srgb,var(--brand) 45%,#fff);--brand-soft:color-mix(in srgb,var(--brand) 28%,#000)}
+body.pub{background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 14%,var(--bg)),var(--bg) 45%,color-mix(in srgb,var(--brand2) 14%,var(--bg)))}
+body.pub .auth-card{border-top:4px solid var(--brand2)}
+.mark .ini{width:100%;height:100%;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:800;font-size:14px}
+.tn-l{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.tn-l button{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;text-align:left;flex-wrap:wrap}
+.tn-l button[aria-pressed="true"]{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.tn-l i{width:14px;height:14px;border-radius:50%;flex:none}
+.tn-l small{color:var(--muted);font-size:11.5px;margin-left:auto}
 body.pub .side,body.pub .tabbar,body.pub .top{display:none}
 body.pub .shell{grid-template-columns:1fr}
 body.pub .main{padding:24px 16px 40px}
@@ -554,7 +564,7 @@ body.perfil-familia .wrap,body.perfil-profissional .wrap{max-width:880px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="logo" viewBox="70 80 480 560"><path style="fill:var(--s1)" d="M318 104C290 90 260 100 235 125C150 200 95 300 93 400C92 480 140 560 185 615C200 630 220 616 214 595C208 550 198 505 215 462C228 485 255 525 285 556C298 566 306 550 298 535C302 480 305 400 300 330C270 290 240 250 248 215C255 172 290 150 322 130C332 120 329 108 318 104Z"/><circle style="fill:var(--s1)" cx="362" cy="232" r="46"/><path style="fill:var(--s2)" d="M462 232C440 220 410 235 385 262C330 320 280 370 273 430C270 500 290 570 312 600C322 614 344 603 340 585C337 550 335 520 350 490C370 522 400 566 425 584C441 592 454 576 441 555C422 515 412 482 407 457C440 464 490 470 515 463C535 456 531 436 511 428C470 415 430 402 407 386C402 345 422 305 452 272C470 255 476 240 462 232Z"/><circle style="fill:var(--s2)" cx="480" cy="337" r="35"/></symbol></svg>
 <div class="shell">
   <aside class="side" aria-label="Menu principal">
-    <div class="brand"><div class="mark"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg></div><div><b>Studio Thiago Santos</b><span id="brand-sub">Gestão do studio</span></div></div>
+    <div class="brand"><div class="mark" id="brand-mark"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg></div><div><b id="brand-n">Studio Thiago Santos</b><span id="brand-sub">Gestão do studio</span></div></div>
     <nav class="nav" id="nav"></nav>
     <div class="side-foot" id="side-foot"></div>
   </aside>
@@ -1458,7 +1468,7 @@ function paisHTML(){
 }
 function portalHTML(){
   var c=clientes.filter(function(x){return x.ini==='Lucas Moura'})[0],r=registros[0];
-  return '<div class="phone"><div class="ph-top"><svg class="logo" style="width:28px;height:28px" aria-hidden="true"><use href="#logo"/></svg><b>Studio Thiago Santos</b></div>'+
+  return '<div class="phone"><div class="ph-top"><svg class="logo" style="width:28px;height:28px" aria-hidden="true"><use href="#logo"/></svg><b>'+tenant().n+'</b></div>'+
     '<div class="ph-body"><div class="ph-hi">Olá, '+c.resp.split(' ')[0]+'</div><div class="ph-sub">Acompanhamento de '+c.ini+'</div>'+
     '<div class="ph-card"><small>Último registro · '+dm(diasAtras(1))+' com '+c.prof+'</small><b>'+ATIV[0]+'</b><p>'+OBS[1]+'</p></div>'+
     '<div class="ph-card"><small>Plano terapêutico</small><b>3 metas do semestre</b><div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:62%"></div></div></div>'+
@@ -1567,6 +1577,18 @@ function modOn(k){return !k||!MODS_FUT[k]||!!modsOn[k]}
 var VOC_PRESETS={studio:['Cliente','Clientes','Aula','Aulas'],corrida:['Aluno','Alunos','Aula','Aulas'],padrao:['Cliente','Clientes','Sessão','Sessões']};
 var VOC_NICHO={studio:'Studio e clínicas parceiras',corrida:'Consultoria de corrida',padrao:'Nicho ainda sem vocabulário (padrão BemTec)'};
 var vocKey='studio'; try{vocKey=localStorage.getItem('vocab')||'studio'}catch(e){} if(!VOC_PRESETS[vocKey]) vocKey='studio';
+/* white label (HLD: ADR 0002). Na versão real, o subdomínio resolve o tenant antes do login e traz nome, cores e nicho;
+   estrutura e campos do login são iguais para todos. O protótipo simula o subdomínio pelo seletor da tela de login. */
+var TENANTS={
+  studiothiago:{n:'Studio Thiago Santos',a:'o',sub:'Gestão do studio',voc:'studio'},
+  clinicaequilibrio:{n:'Clínica Equilíbrio',a:'a',sub:'Gestão da clínica',voc:'padrao',pri:'#6D28D9',sec:'#F59E0B'},
+  passofirme:{n:'Passo Firme Assessoria',a:'a',sub:'Gestão da assessoria',voc:'corrida',pri:'#1D4ED8',sec:'#F97316'}};
+var tenantKey='studiothiago'; try{tenantKey=localStorage.getItem('tenant')||tenantKey}catch(e){} if(!TENANTS[tenantKey]) tenantKey='studiothiago';
+function tenant(){return TENANTS[tenantKey]}
+function marcaLogo(){var t=tenant();return t.pri?'<span class="ini">'+t.n.split(' ').map(function(w){return w[0]}).join('').slice(0,2)+'</span>':'<svg class="logo" aria-hidden="true"><use href="#logo"/></svg>'}
+function aplicaTenant(){var t=tenant(),r=document.documentElement;r.toggleAttribute('data-wl',!!t.pri);
+  if(t.pri){r.style.setProperty('--brand',t.pri);r.style.setProperty('--brand2',t.sec)}else{r.style.removeProperty('--brand');r.style.removeProperty('--brand2')}}
+aplicaTenant();
 var VOC_RE=/(^|[^\p{L}])(alunos?|aulas?|clientes?|sessão|sessões)(?=$|[^\p{L}])/giu;
 function vocTermo(w){var l=w.toLowerCase(),t=VOC_PRESETS[vocKey][(/^(aula|sess)/.test(l)?2:0)+(/s$/.test(l)?1:0)];
   return w.length>1&&w===w.toUpperCase()?t.toUpperCase():w.charAt(0)===w.charAt(0).toUpperCase()?t:t.toLowerCase()}
@@ -1972,10 +1994,10 @@ function famPagamentosHTML(){
 }
 
 /* ---------- páginas públicas (login, convite, pré-matrícula, lead) ---------- */
-function marcaPub(sub){return '<div class="auth-brand"><span class="mark"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg></span><div><b>Studio Thiago Santos</b><span>'+sub+'</span></div></div>'}
+function marcaPub(sub){return '<div class="auth-brand"><span class="mark">'+marcaLogo()+'</span><div><b>'+tenant().n+'</b><span>'+sub+'</span></div></div>'}
 function loginHTML(){
   return '<div class="auth"><button type="button" class="atalho" data-act="tutorial">'+icon('phone')+'Criar atalho no celular</button>'+
-    '<div class="card auth-card">'+marcaPub('Gestão do studio')+
+    '<div class="card auth-card">'+marcaPub(tenant().sub)+
     '<form id="login-form" class="form" novalidate>'+
       '<label class="fld"><span>E-mail</span><input class="inp" name="email" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="seu e-mail" required></label>'+
       '<label class="fld"><span>Senha</span><div class="pw"><input class="inp" name="senha" type="password" autocomplete="current-password" placeholder="sua senha" required><button type="button" class="pw-eye" data-eye aria-label="Mostrar senha" aria-pressed="false">'+icon('eye')+'</button></div></label>'+
@@ -1984,13 +2006,16 @@ function loginHTML(){
     '<a class="lnk sm" href="#convite">Recebi um convite (primeiro acesso)</a></div>'+
     '<div class="card demo"><b>Acesso do protótipo</b><span>Senha <code>123</code> para todos. Toque em um perfil para preencher.</span>'+
       '<div class="demo-l">'+[['admin','Administrador','Thiago'],['gestor','Gestor','Helen'],['profissional','Profissional','Marina'],['pais','Família',modOn('pais')?'mãe do Lucas':'depois da versão 1']].map(function(x){
-        return '<button type="button" data-login="'+x[0]+'"><code>'+x[0]+'</code><small>'+x[1]+' · '+x[2]+'</small></button>'}).join('')+'</div></div>'+
+        return '<button type="button" data-login="'+x[0]+'"><code>'+x[0]+'</code><small>'+x[1]+' · '+x[2]+'</small></button>'}).join('')+'</div>'+
+      '<b style="margin-top:8px" data-voc-fixo>Subdomínio do cliente</b><span data-voc-fixo>Na versão real, o endereço define a marca antes do login. Toque para simular outro cliente.</span>'+
+      '<div class="tn-l" data-voc-fixo>'+Object.keys(TENANTS).map(function(k){var t=TENANTS[k],on=k===tenantKey;
+        return '<button type="button" aria-pressed="'+on+'" data-act="tenant" data-id="'+k+'"><i style="background:'+(t.pri||'#11A69C')+'"></i><i style="background:'+(t.sec||'#406EC1')+'"></i><code>'+k+'.bemtec.com.br</code><small>'+t.n+'</small></button>'}).join('')+'</div></div>'+
     (modOn('recuperacao')?'<p class="pub-links">Páginas públicas, sem login: <a href="#agendar?origem=instagram">Agende uma avaliação</a> · <a href="#pre-matricula">Pré-matrícula</a></p>':'')+'<p class="pub-links">Sistema <b>BemTec</b>, da DGTec · Dué Gestão e Tecnologia</p></div>';
 }
 function conviteHTML(){
   var c=famCli,p=fp().passo||'1',h='<div class="auth"><div class="card auth-card wide">'+marcaPub('Primeiro acesso da família');
   h+='<ol class="passos">'+['Seus dados','Termo LGPD','Senha'].map(function(t,i){return '<li class="'+(+p>i+1?'ok':+p===i+1?'on':'')+'">'+t+'</li>'}).join('')+'</ol>';
-  if(p==='1') h+='<p>Oi, <b>'+c.resp.split(' ')[0]+'</b>! O Studio Thiago Santos cadastrou você como <b>'+c.rel.toLowerCase()+' e responsável financeira</b> de <b>'+c.ini+'</b>. Confira seus dados:</p>'+
+  if(p==='1') h+='<p>Oi, <b>'+c.resp.split(' ')[0]+'</b>! '+tenant().a.toUpperCase()+' '+tenant().n+' cadastrou você como <b>'+c.rel.toLowerCase()+' e responsável financeira</b> de <b>'+c.ini+'</b>. Confira seus dados:</p>'+
     '<div class="kvs"><div class="kv"><span>Nome</span><b>'+c.resp+'</b></div><div class="kv"><span>CPF</span><b>***.482.193-**</b></div><div class="kv"><span>WhatsApp</span><b>'+c.fone+'</b></div></div>'+
     '<label class="fld"><span>E-mail para entrar</span><input class="inp" type="email" value="'+norm(c.resp.split(' ')[0])+'@email.com" autocomplete="email"></label>'+
     '<div class="acts"><a class="btn pri big" href="#convite?passo=2">Os dados estão certos</a><button type="button" class="btn big" data-act="falar-studio">Algo errado? Falar com o studio</button></div>';
@@ -2063,7 +2088,7 @@ function fakeQR(){var r=rng(42),n=25,s='';
 function pixHTML(mes){
   var c=famCli;
   return '<h2 id="modal-t">Pagar com Pix</h2><p class="cs">Mensalidade de '+(mes==='dez'?'dezembro':'novembro')+' de '+c.ini+'</p>'+
-    '<div class="kvs"><div class="kv"><span>Valor</span><b class="big-v" style="font-size:24px">'+brl(c.valor)+'</b></div><div class="kv"><span>Chave Pix</span><b>'+CHAVE_PIX+'</b></div><div class="kv"><span>Favorecido</span><b>Studio Thiago Santos</b></div><div class="kv"><span>Vencimento</span><b>'+(mes==='dez'?'05/12':dm(c.due))+'</b></div></div>'+
+    '<div class="kvs"><div class="kv"><span>Valor</span><b class="big-v" style="font-size:24px">'+brl(c.valor)+'</b></div><div class="kv"><span>Chave Pix</span><b>'+CHAVE_PIX+'</b></div><div class="kv"><span>Favorecido</span><b>'+tenant().n+'</b></div><div class="kv"><span>Vencimento</span><b>'+(mes==='dez'?'05/12':dm(c.due))+'</b></div></div>'+
     '<div class="acts">'+btn('Copiar chave Pix','copiar-pix','','pri big')+btn('Enviar comprovante','comprovante',mes,'big wa','chat')+'</div>'+
     '<div class="insight">Depois de pagar, envie o comprovante para a Helen pelo WhatsApp. A mensalidade muda para paga quando ela registrar. '+chip('Versão 1.0','info')+'<br><small class="mut">Nas próximas versões, o Pix vai ter um código próprio e a baixa vai ser automática.</small></div>';
 }
@@ -2186,6 +2211,7 @@ function acaoPerfil(el){
     case 'nao-achei': toast('Marcado para revisão. O Thiago vê um alerta para checar esse pagamento com a Helen.');return true;
     case 'aprovar-pre': preMat.forEach(function(p){if(p.id===id&&p.st==='novo'){p.st='ok';planejar.unshift({id:'n'+(planejar.length+1),ini:p.ini,idade:p.idade,resp:p.resp,rel:p.rel,plano:p.plano,pref:p.hor,desde:diasAtras(0),st:'planejamento'})}});toast('Matrícula aprovada. O aluno fica <b>Em planejamento</b> até o Thiago montar o plano de atendimento; só então a agenda e a primeira mensalidade são geradas.');break;
     case 'modulos': openModal(modulosHTML()); return true;
+    case 'tenant': tenantKey=TENANTS[id]?id:'studiothiago';vocKey=tenant().voc; try{localStorage.setItem('tenant',tenantKey);localStorage.setItem('vocab',vocKey)}catch(x){} aplicaTenant(); render(); return true;
     case 'vocab': vocKey=VOC_PRESETS[id]?id:'studio'; try{localStorage.setItem('vocab',vocKey)}catch(x){} document.getElementById('modal-c').innerHTML=modulosHTML(); render(); return true;
     case 'nova-pre': openModal(novaPreHTML()); return true;
     case 'exportar-evo': openModal(exportarEvoHTML(cliPorId(id))); return true;
@@ -2275,7 +2301,7 @@ function acao(el){
     case 'pagar': openModal(registrarPagHTML(c));return;
     case 'recibo': toast('Recibo em PDF de '+c.ini+' gerado e disponível no portal dos pais. '+nota);break;
     case 'portal': toast('Link do portal preparado para '+c.resp.split(' ')[0]+'. Pelo WhatsApp vai só o link; o acesso pede o código de 6 dígitos. '+nota);break;
-    case 'recuperar': s.aberto=true;toast('<b>WhatsApp de '+s.resp.split(' ')[0]+'</b> abriria com: “Oi, '+s.resp.split(' ')[0]+'! Aqui é a Helen, do Studio Thiago Santos. Sentimos falta de '+s.ini+' por aqui...” Depois, marque o resultado em 1 toque.');break;
+    case 'recuperar': s.aberto=true;toast('<b>WhatsApp de '+s.resp.split(' ')[0]+'</b> abriria com: “Oi, '+s.resp.split(' ')[0]+'! Aqui é a Helen, d'+tenant().a+' '+tenant().n+'. Sentimos falta de '+s.ini+' por aqui...” Depois, marque o resultado em 1 toque.');break;
     case 'resultado': var r=el.getAttribute('data-r');s.aberto=false;s.res=r;s.tent.push({d:diasAtras(0),r:r});if(r==='Voltou'){s.st='voltou'}if(r==='Não contatar'){s.st='tentado';s.res='Pediu para não contatar'}toast('Resultado registrado: <b>'+r+'</b>.'+(r==='Não contatar'?' Esta família não aparece mais para contato.':''));break;
     case 'liberar': registros.forEach(function(r){if(r.id===id)r.liberado=true});toast('Registro liberado. A família recebe só um aviso no WhatsApp com o link do portal.');break;
     case 'liberar-todos': registros.forEach(function(r){r.liberado=true});toast('Todos os registros foram liberados para as famílias.');break;
@@ -2330,18 +2356,19 @@ function render(){
   document.body.classList.toggle('pub',pub);
   ['admin','gestor','profissional','familia'].forEach(function(k){document.body.classList.toggle('perfil-'+k,!pub&&sessao===k)});
   if(pub&&key==='pre-matricula'&&!modOn('recuperacao')){location.hash='#login';return}
-  if(pub){ultimaTela=key;view.className='';view.innerHTML=PUB[key]();document.title=vocTexto(ROUTES[key].t)+' · Studio Thiago Santos';return}
+  if(pub){ultimaTela=key;view.className='';view.innerHTML=PUB[key]();document.title=vocTexto(ROUTES[key].t)+' · '+tenant().n;return}
   if(sessao==='familia'&&!modOn('pais')){sair();return}
   var p=perfil();
   document.getElementById('top').innerHTML=topHTML(key);
   document.getElementById('nav').innerHTML=navHTML(key);
   document.getElementById('tabbar').innerHTML=tabHTML(key);
   document.getElementById('sheet-in').innerHTML=sheetHTML();
-  document.getElementById('brand-sub').textContent=sessao==='familia'?'Portal da família':sessao==='profissional'?'Área do profissional':'Gestão do studio';
+  document.getElementById('brand-sub').textContent=sessao==='familia'?'Portal da família':sessao==='profissional'?'Área do profissional':tenant().sub;
+  document.getElementById('brand-n').textContent=tenant().n;document.getElementById('brand-mark').innerHTML=marcaLogo();
   document.getElementById('side-foot').innerHTML='<b>'+p.n+'</b><br>Perfil '+p.papel+' · versão 1.0 do protótipo, com dados fictícios<br><button type="button" class="lnk" data-act="sair">Sair</button>';
   view.className=state.src?'src-on':'';
   view.innerHTML = key==='dashboard' ? (sessao==='gestor'?painelGestorHTML():painelHTML()) : TELAS[key]();
-  document.title = vocTexto(ROUTES[key].t)+' · Studio Thiago Santos';
+  document.title = vocTexto(ROUTES[key].t)+' · '+tenant().n;
   if(key==='dashboard'&&sessao==='admin') drawAll();
   if(key==='dashboard'&&ultimaTela!=='dashboard') entradaDash(view); else if(revObs&&key!=='dashboard'){revObs.disconnect();revObs=null}
   ultimaTela=key;
