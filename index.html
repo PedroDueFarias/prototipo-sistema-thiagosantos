@@ -416,6 +416,8 @@ body.pub .main{padding:24px 16px 40px}
 .passos{display:flex;gap:6px;list-style:none;margin:0;padding:0;counter-reset:p}
 .passos li{flex:1;counter-increment:p;font-size:12px;font-weight:700;color:var(--muted);padding-top:8px;border-top:4px solid var(--line)}
 .passos li::before{content:counter(p)". "}
+.anam-h{display:flex;align-items:center;gap:10px;padding-right:34px}.anam-h h2{flex:1}
+.anam-g{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}@media(max-width:560px){.anam-g{grid-template-columns:1fr}}
 .passos li.on{color:var(--brand-ink);border-color:var(--brand)}.passos li.ok{color:var(--good);border-color:var(--good-fill)}
 .ok-big{width:64px;height:64px;border-radius:50%;background:var(--good-soft);color:var(--good);display:grid;place-items:center;margin:4px auto 0}
 .ok-big .i{width:32px;height:32px}
@@ -1657,9 +1659,115 @@ function aulasPendentesHTML(){
    Matriculado sem plano fica "Em planejamento": sem aula e sem mensalidade até o plano ficar pronto. */
 var emPlan=[], cad=null, cadSeq=0;
 var DIAS_SEM=['Seg','Ter','Qua','Qui','Sex','Sáb'];
-var CAD_ANAM={diag:['TEA','TDAH','Atraso no desenvolvimento','Síndrome de Down','Sem diagnóstico','Outro'],
-  ter:['Fonoaudiologia','Terapia ocupacional','Psicologia','ABA','Fisioterapia','Nenhuma'],
-  com:['Verbal','Pouco verbal','Não verbal','Comunicação alternativa'],sens:['Barulho','Toque','Luz forte','Texturas','Nenhuma observada']};
+/* catálogo de campos da anamnese (ADR 0016): todos os campos possíveis, de qualquer nicho. Admin e Gestor escolhem quais entram;
+   a escolha salva vira o padrão do negócio (o Gestor só edita o modelo, nunca vê respostas). tipo: m = vários, u = um, t = linha, a = texto longo */
+var ANAM_CAT=[
+ {g:'Queixa e objetivos',c:[
+  {k:'queixa',l:'Queixa principal',t:'a',ph:'O que trouxe a família ou o cliente até aqui'},
+  {k:'encaminhado',l:'Encaminhado por',t:'u',o:['Procura própria','Médico','Escola','Outro terapeuta','Clínica parceira','Indicação']},
+  {k:'espera',l:'O que a família ou o cliente espera',t:'a',ph:'Ex.: mais autonomia para se vestir e melhorar o equilíbrio.'},
+  {k:'prioridade',l:'Prioridade dos próximos meses',t:'t',ph:'Ex.: equilíbrio, atenção, condicionamento'}]},
+ {g:'Diagnóstico e saúde',c:[
+  {k:'diag',l:'Diagnóstico ou hipótese',t:'m',o:['TEA','TDAH','Atraso no desenvolvimento','Síndrome de Down','Paralisia cerebral','Deficiência intelectual','Dislexia','Ansiedade','Depressão','Sem diagnóstico','Outro']},
+  {k:'laudo',l:'Detalhes do laudo',t:'t',ph:'nível de suporte, quem laudou, data'},
+  {k:'medico',l:'Médico ou especialista que acompanha',t:'t',ph:'nome, especialidade e contato'},
+  {k:'cronicas',l:'Doenças crônicas',t:'m',o:['Hipertensão','Diabetes','Asma','Epilepsia','Cardiopatia','Hipotireoidismo','Nenhuma']},
+  {k:'convulsao',l:'Convulsões',t:'u',o:['Nunca teve','Já teve','Em acompanhamento']},
+  {k:'cirurgias',l:'Cirurgias e internações',t:'a',ph:'qual, quando e se deixou restrição'},
+  {k:'med',l:'Medicação em uso',t:'t',ph:'nome, dose e horário'},
+  {k:'alerg',l:'Alergias',t:'t',ph:'medicamentos, alimentos, materiais'},
+  {k:'alim',l:'Restrições alimentares',t:'t',ph:'ex.: sem glúten, sem lactose'},
+  {k:'ortop',l:'Lesões e problemas ortopédicos',t:'a',ph:'ex.: entorse de tornozelo em 2025, escoliose leve'},
+  {k:'dor',l:'Dor atual',t:'u',o:['Sem dor','Leve','Moderada','Intensa']},
+  {k:'dorlocal',l:'Onde dói e quando piora',t:'t',ph:'ex.: joelho direito, ao descer escada'},
+  {k:'gestante',l:'Gestante',t:'u',o:['Não','Sim','Não se aplica']},
+  {k:'liberacao',l:'Liberação médica para atividade física',t:'u',o:['Sim, com atestado','Pendente','Não precisa']}]},
+ {g:'Desenvolvimento',c:[
+  {k:'parto',l:'Gestação e parto',t:'u',o:['A termo, sem intercorrências','Prematuro','Com complicações']},
+  {k:'motor',l:'Marcos motores (sentar, andar)',t:'u',o:['No tempo esperado','Com atraso','Ainda não alcançados']},
+  {k:'fala',l:'Desenvolvimento da fala',t:'u',o:['No tempo esperado','Com atraso','Ainda não fala']},
+  {k:'desfralde',l:'Desfralde',t:'u',o:['Completo','Em andamento','Não iniciado','Não se aplica']},
+  {k:'sono',l:'Sono',t:'u',o:['Dorme bem','Agitado','Insônia','Usa medicação para dormir']},
+  {k:'seletiv',l:'Alimentação',t:'u',o:['Variada','Seletiva','Muito seletiva']}]},
+ {g:'Comportamento e sensorial',c:[
+  {k:'com',l:'Comunicação',t:'u',o:['Verbal','Pouco verbal','Não verbal','Comunicação alternativa']},
+  {k:'sens',l:'Sensibilidade sensorial',t:'m',o:['Barulho','Toque','Luz forte','Texturas','Cheiros','Nenhuma observada']},
+  {k:'risco',l:'Comportamentos que pedem atenção',t:'m',o:['Fuga','Autoagressão','Agressão','Leva objetos à boca','Nenhum']},
+  {k:'regula',l:'O que ajuda e o que desregula',t:'a',ph:'Ex.: antecipar a próxima atividade ajuda; barulho alto desregula.'},
+  {k:'interesses',l:'Interesses e reforçadores',t:'a',ph:'Ex.: dinossauros, música, bola'}]},
+ {g:'Terapias, escola e rotina',c:[
+  {k:'ter',l:'Terapias em andamento',t:'m',o:['Fonoaudiologia','Terapia ocupacional','Psicologia','ABA','Fisioterapia','Psicopedagogia','Nenhuma']},
+  {k:'escola',l:'Escola e série',t:'t',ph:'ex.: Colégio Aurora, 2º ano'},
+  {k:'apoio',l:'Apoio na escola',t:'u',o:['Não tem','Mediador','Professor de apoio','Sala de recursos']},
+  {k:'ativ',l:'Atividade física atual',t:'u',o:['Nenhuma','1 a 2 vezes por semana','3 vezes ou mais']},
+  {k:'rotina',l:'Rotina e trabalho',t:'t',ph:'ex.: trabalha sentado 8 h por dia'}]},
+ {g:'Estilo de vida',c:[
+  {k:'fumo',l:'Tabagismo',t:'u',o:['Não fuma','Fuma','Ex-fumante']},
+  {k:'alcool',l:'Bebida alcoólica',t:'u',o:['Não bebe','Socialmente','Com frequência']},
+  {k:'sonoh',l:'Horas de sono por noite',t:'t',ph:'ex.: 6 h'},
+  {k:'estresse',l:'Nível de estresse',t:'u',o:['Baixo','Médio','Alto']},
+  {k:'agua',l:'Hidratação',t:'u',o:['Bebe pouca água','Razoável','Boa']}]},
+ {g:'Esporte e corrida',c:[
+  {k:'objesp',l:'Objetivo esportivo',t:'u',o:['Saúde','Emagrecimento','Primeiros 5 km','10 km','Meia maratona','Maratona']},
+  {k:'nivel',l:'Experiência',t:'u',o:['Iniciante','Intermediário','Avançado']},
+  {k:'fc',l:'Frequência cardíaca de repouso',t:'t',ph:'ex.: 62 bpm'},
+  {k:'provas',l:'Provas e marcas recentes',t:'t',ph:'ex.: 10 km em 58 min, março'}]},
+ {g:'Estética e pele',c:[
+  {k:'pele',l:'Tipo de pele',t:'u',o:['Normal','Seca','Oleosa','Mista','Sensível']},
+  {k:'proced',l:'Procedimentos estéticos anteriores',t:'a',ph:'qual, quando e reação'},
+  {k:'acidos',l:'Usa ácidos ou retinoides',t:'u',o:['Não','Sim']},
+  {k:'sol',l:'Exposição ao sol',t:'u',o:['Pouca','Moderada','Muita']},
+  {k:'queloide',l:'Histórico de queloide',t:'u',o:['Não','Sim']}]},
+ {g:'Contatos e autorizações',c:[
+  {k:'emerg',l:'Contato de emergência',t:'t',ph:'nome e telefone'},
+  {k:'convenio',l:'Plano de saúde',t:'t',ph:'operadora e número da carteirinha'},
+  {k:'imagem',l:'Uso de imagem',t:'u',o:['Autoriza','Não autoriza','Só uso interno']}]}
+];
+var ANAM_PADRAO=['espera','diag','laudo','med','alerg','com','sens','regula','ter'];
+function anamCampo(k){for(var i=0;i<ANAM_CAT.length;i++)for(var j=0;j<ANAM_CAT[i].c.length;j++)if(ANAM_CAT[i].c[j].k===k)return ANAM_CAT[i].c[j]}
+function anamChave(){return 'anam-campos'}
+function anamAtivos(){var s=null;try{s=JSON.parse(localStorage.getItem(anamChave()))}catch(e){}return (s&&s.length?s:ANAM_PADRAO).filter(anamCampo)}
+function anamFormHTML(){
+  var on=anamAtivos();
+  return ANAM_CAT.map(function(g){var cs=g.c.filter(function(c){return on.indexOf(c.k)>-1});if(!cs.length)return '';
+    return '<div class="ct" style="margin-top:4px">'+g.g+'</div>'+cs.map(function(c){var n='a_'+c.k;
+      if(c.t==='m'||c.t==='u') return cadPick(n,c.l,c.o,[],c.t==='u');
+      if(c.t==='a') return cadTx(n,c.l,c.ph);
+      return cadIn(n,c.l,'autocomplete="off" placeholder="'+esc(c.ph||'')+'"')}).join('')}).join('');
+}
+function anamRespostas(){
+  return anamAtivos().map(function(k){var c=anamCampo(k),v=cad.v['a_'+k];
+    if(c.t==='m'||c.t==='u') v=(v||[]).map(function(i){return c.o[i]}).join(', ');
+    return {l:c.l,v:String(v||'').trim()}}).filter(function(x){return x.v});
+}
+/* segundo modal, por cima do da anamnese: escolher os campos e salvar como padrão */
+function openModal2(html){var m=document.getElementById('modal2');
+  if(!m){m=document.createElement('div');m.className='modal';m.id='modal2';m.style.zIndex=90;
+    m.innerHTML='<div class="modal-in" role="dialog" aria-modal="true" aria-labelledby="modal2-t" style="width:min(560px,100%)"><button type="button" class="modal-x" data-act="anam-fechar" aria-label="Fechar">×</button><div id="modal2-c"></div></div>';document.body.appendChild(m)}
+  document.getElementById('modal2-c').innerHTML=html;m.classList.add('on');var f=m.querySelector('input');if(f)f.focus()}
+function closeModal2(){var m=document.getElementById('modal2');if(m)m.classList.remove('on')}
+function anamCamposHTML(){
+  var on=anamAtivos();
+  return '<h2 id="modal2-t">Campos da anamnese</h2><p class="cs">Marque o que entra na anamnese do seu negócio. O que você salvar vira o padrão para todos os próximos cadastros e pode ser mudado quando quiser.</p>'+
+    ANAM_CAT.map(function(g){return '<div class="ct" style="margin-top:6px">'+g.g+'</div><div class="anam-g">'+g.c.map(function(c){
+      return '<label class="check"><input type="checkbox" data-campo="'+c.k+'"'+(on.indexOf(c.k)>-1?' checked':'')+'> '+c.l+'</label>'}).join('')+'</div>'}).join('')+
+    '<div class="auth-err" id="anam-err" role="alert"></div><div class="acts">'+btn('Voltar ao padrão inicial','anam-reset','','','')+btn('Cancelar','anam-fechar','','','')+btn('Salvar como padrão','anam-salvar','','pri','check')+'</div>';
+}
+function anamAcao(a){
+  if(a==='anam-editar'){if(cad)cadLer();openModal2(anamCamposHTML());return true}
+  if(a==='anam-fechar'){closeModal2();return true}
+  if(a==='anam-reset'){[].forEach.call(document.querySelectorAll('#modal2-c [data-campo]'),function(x){x.checked=ANAM_PADRAO.indexOf(x.getAttribute('data-campo'))>-1});return true}
+  if(a==='anam-salvar'){
+    var sel=[].filter.call(document.querySelectorAll('#modal2-c [data-campo]'),function(x){return x.checked}).map(function(x){return x.getAttribute('data-campo')});
+    if(!sel.length){document.getElementById('anam-err').textContent='Escolha pelo menos um campo.';return true}
+    try{localStorage.setItem(anamChave(),JSON.stringify(sel))}catch(e){}
+    closeModal2();
+    if(cad&&cad.passo===2&&document.getElementById('modal').classList.contains('on')) document.getElementById('modal-c').innerHTML=cadHTML();
+    toast('Campos da anamnese salvos: <b>'+sel.length+'</b>. Esse passa a ser o padrão dos próximos cadastros.');
+    return true;
+  }
+  return false;
+}
 function cadAdmin(){return sessao==='admin'}
 function cadAbrir(passo,m,pre){
   cad={passo:passo,mid:m?m.id:null,pre:pre?pre.id:null,v:{}};
@@ -1707,15 +1815,8 @@ function cadHTML(){
       err+'<div class="acts">'+btn('Voltar','cad-ir','0','','')+
       (cadAdmin()?btn('Matricular e montar o plano depois','cad-matricular','depois','','')+btn('Matricular e seguir para a anamnese','cad-matricular','seguir','pri','check'):btn('Matricular','cad-matricular','depois','pri','check'))+'</div>';
   } else if(p===2){
-    h='<h2 id="modal-t">Anamnese de '+m.ini.split(' ')[0]+'</h2><p class="cs">Histórico de saúde e desenvolvimento. '+chip('Dado sensível','warn')+' Só o Administrador e o profissional do aluno veem.</p>'+cadPassos()+
-      cadPick('diag','Diagnóstico ou hipótese',CAD_ANAM.diag,[0],false)+
-      cadIn('laudo','Detalhes do laudo','autocomplete="off" placeholder="nível de suporte, quem laudou, data"')+
-      cadPick('ter','Terapias em andamento',CAD_ANAM.ter,[],false)+
-      '<div class="two">'+cadIn('med','Medicação em uso','autocomplete="off" placeholder="nome e horário"')+cadIn('alerg','Alergias ou restrições','autocomplete="off"')+'</div>'+
-      cadPick('com','Comunicação',CAD_ANAM.com,[0],true)+
-      cadPick('sens','Sensibilidade sensorial',CAD_ANAM.sens,[],false)+
-      cadTx('regula','O que ajuda e o que desregula','Ex.: antecipar a próxima atividade ajuda; barulho alto desregula.')+
-      cadTx('espera','O que a família espera','Ex.: mais autonomia para se vestir e melhorar o equilíbrio.')+
+    h='<div class="anam-h"><h2 id="modal-t">Anamnese de '+m.ini.split(' ')[0]+'</h2><button type="button" class="btn sm" data-act="anam-editar" aria-label="Escolher os campos da anamnese" title="Escolher os campos">'+icon('edit')+'Campos</button></div><p class="cs">Histórico de saúde e desenvolvimento. '+chip('Dado sensível','warn')+' Só o Administrador e o profissional do aluno veem.</p>'+cadPassos()+
+      anamFormHTML()+
       err+'<div class="acts">'+btn('Pular por agora','cad-ir','3','','')+btn('Salvar e seguir para o plano','cad-anam','','pri','check')+'</div>';
   } else {
     var vez=PVEZ[m.plano],defD=vez===1?[1]:vez===2?[1,3]:[0,2,4];
@@ -1754,8 +1855,8 @@ function cadAcao(a,id){
     return true;
   }
   if(a==='cad-anam'){
-    var m2=cadM(),pv=function(k){return (cad.v[k]||[]).map(function(i){return CAD_ANAM[k][i]})};
-    m2.anam={diag:pv('diag'),laudo:cad.v.laudo,ter:pv('ter'),med:cad.v.med,alerg:cad.v.alerg,com:pv('com')[0],sens:pv('sens'),regula:cad.v.regula,espera:cad.v.espera,em:new Date(2026,10,17)};
+    var m2=cadM();
+    m2.anam={itens:anamRespostas(),em:new Date(2026,10,17)};
     cad.passo=3; document.getElementById('modal-c').innerHTML=cadHTML(); return true;
   }
   if(a==='cad-plano'){
@@ -1792,7 +1893,7 @@ function emPlanHTML(){
   return '<div class="insight">Matriculados aguardando o plano de atendimento. Sem plano, não há aula nem mensalidade. '+(cadAdmin()?'Monte o plano para ativar.':'Só o Thiago monta o plano.')+'</div>'+
     cardList('Em planejamento','Matrícula feita, plano ainda não montado',emPlan.map(function(m){
       return li(av(m.ini,'warn'),m.ini+' · '+m.idade+' anos · '+PNOME[m.plano],m.rel+': '+m.resp+' · matrícula em '+dm(m.desde)+' por '+m.por+(m.anam?' · anamnese feita':' · sem anamnese'),
-        cadAdmin()?(m.anam?'':btn('Anamnese','cad-abrir',m.id+'|2','',''))+btn('Montar plano','cad-abrir',m.id+'|3','pri','check'):chip('Aguardando o Thiago','warn'),null)}),'','Ninguém aguardando plano.');
+        cadAdmin()?(m.anam?'':btn('Anamnese','cad-abrir',m.id+'|2','',''))+btn('Montar plano','cad-abrir',m.id+'|3','pri','check'):chip('Aguardando o Thiago','warn'),null)}),btn('Campos da anamnese','anam-editar','','sm','edit'),'Ninguém aguardando plano.');
 }
 
 function cadFichaHTML(c){
@@ -1802,8 +1903,7 @@ function cadFichaHTML(c){
     kv('Profissionais',pa.prof+' (principal)'+(pa.sub?' · '+pa.sub+' (substituto)':''))+kv('Objetivos',pa.obj)+
     (pa.seq.length?'<div class="kv"><span>Sequência</span><b class="tx">'+pa.seq.map(function(x,i){return (i+1)+'. '+x}).join('<br>')+'</b></div>':'')+'</div></div>';
   var an=a?'<div class="card c12"><div class="ch"><div><div class="ct">Anamnese</div><div class="cs">Registrada em '+dm(a.em)+'. Só o Administrador e o profissional do aluno veem.</div></div>'+chip('Dado sensível','warn')+'</div><div class="kvs">'+
-    kv('Diagnóstico',a.diag.join(', ')+(a.laudo?' · '+a.laudo:''))+kv('Terapias',a.ter.join(', '))+kv('Medicação',a.med)+kv('Alergias',a.alerg)+kv('Comunicação',a.com)+kv('Sensibilidade',a.sens.join(', '))+
-    kv('Regulação',a.regula)+kv('Expectativa da família',a.espera)+'</div></div>'
+    a.itens.map(function(x){return kv(x.l,x.v)}).join('')+'</div></div>'
     :'<div class="card c12"><div class="ct">Anamnese</div><div class="empty">Ainda não preenchida.</div></div>';
   return plano+an;
 }
@@ -2167,6 +2267,7 @@ function acaoPerfil(el){
     case 'cad-abrir': var cx=id.split('|'); cadAbrir(+cx[1],emPlan.filter(function(x){return x.id===cx[0]})[0]); return true;
     case 'pre-reg': openModal(preMatRegHTML()); return true;
     case 'cad-ir': case 'cad-matricular': case 'cad-anam': case 'cad-plano': return cadAcao(a,id);
+    case 'anam-editar': case 'anam-fechar': case 'anam-reset': case 'anam-salvar': return anamAcao(a);
     case 'copiar-link': toast('Link copiado: <b>pedroduefarias.github.io/prototipo-sistema-thiagosantos/#'+id+'</b>');return true;
     case 'pix-fam': openModal(pixHTML(id)); return true;
     case 'copiar-pix': toast('Chave Pix copiada: <b>'+CHAVE_PIX+'</b>. Cole no app do seu banco e use o valor da mensalidade.');return true;
@@ -2406,7 +2507,7 @@ document.addEventListener('click',function(ev){
 });
 window.addEventListener('hashchange',setRoute);
 document.addEventListener('submit',function(ev){ev.preventDefault();enviarForm(ev.target)});
-document.addEventListener('keydown',function(ev){if(ev.key==='Escape')closeModal()});
+document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;var m2=document.getElementById('modal2');if(m2&&m2.classList.contains('on'))closeModal2();else closeModal()});
 document.addEventListener('input',function(ev){
   if(!ev.target.hasAttribute||!ev.target.hasAttribute('data-search'))return;
   var q=norm(ev.target.value.trim()), card=ev.target.closest('.card'), n=0;
